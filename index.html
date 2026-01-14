@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>widwa camp</title>
 
-  <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -40,7 +39,15 @@
       overflow-x:hidden;
     }
 
-    /* soft moving fog layer */
+    #bgCanvas{
+      position:fixed; inset:0;
+      width:100%; height:100%;
+      z-index:0;
+      pointer-events:none;
+      opacity:.9;
+    }
+    .content-layer{ position:relative; z-index:10; }
+
     .fog {
       pointer-events:none;
       position: fixed; inset:-30%;
@@ -52,6 +59,7 @@
       opacity: .85;
       animation: fogMove 18s linear infinite;
       mix-blend-mode: screen;
+      z-index:1;
     }
     @keyframes fogMove{
       0%{transform: translate3d(-2%, -2%,0) rotate(0deg) scale(1.02)}
@@ -59,16 +67,15 @@
       100%{transform: translate3d(-2%, -2%,0) rotate(0deg) scale(1.02)}
     }
 
-    /* subtle noise overlay */
     .noise {
       pointer-events:none;
       position:fixed; inset:0;
-      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='https://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
       opacity:.06;
       mix-blend-mode: overlay;
+      z-index:2;
     }
 
-    /* glowing border effect */
     .arcane-card{
       background: linear-gradient(180deg, var(--card), var(--card2));
       border: 1px solid var(--stroke);
@@ -77,6 +84,7 @@
         0 10px 35px rgba(0,0,0,0.45),
         0 0 30px rgba(124,58,237,0.10);
       backdrop-filter: blur(10px);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
     }
     .arcane-card:hover{
       transform: translateY(-2px);
@@ -87,7 +95,6 @@
         0 0 45px rgba(124,58,237,0.18);
     }
 
-    /* rune ring */
     .rune-ring{
       position:absolute; inset:-40px;
       background:
@@ -99,7 +106,6 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* shimmer underline */
     .shimmer{
       background: linear-gradient(90deg, rgba(124,58,237,.6), rgba(34,211,238,.7), rgba(251,191,36,.6));
       -webkit-background-clip:text;
@@ -113,23 +119,12 @@
       100%{background-position:200% 50%}
     }
 
-    /* collapse animation */
     .collapsible{
       max-height: 0;
       overflow: hidden;
       transition: max-height .45s cubic-bezier(.2,.8,.2,1);
     }
 
-    /* canvas sits behind */
-    #bgCanvas{
-      position:fixed; inset:0;
-      width:100%; height:100%;
-      z-index:0;
-      pointer-events:none;
-      opacity:.9;
-    }
-
-    /* floating sigils */
     .sigil{
       position:fixed;
       inset:auto;
@@ -147,9 +142,6 @@
       50%{ transform: translate3d(var(--x1), var(--y1),0) rotate(180deg) scale(1.05); opacity:.16;}
       100%{ transform: translate3d(var(--x0), var(--y0),0) rotate(360deg) scale(.95); opacity:.10;}
     }
-
-    /* ensure content above background */
-    .content-layer{ position:relative; z-index:10; }
   </style>
 </head>
 
@@ -158,14 +150,12 @@
   <div class="fog"></div>
   <div class="noise"></div>
 
-  <!-- drifting sigils -->
   <div class="sigil" style="left:8%; top:12%; --dur:18s; --x0:-10px; --y0:0px; --x1:25px; --y1:35px;">ᚱ</div>
   <div class="sigil" style="left:78%; top:18%; --dur:22s; --x0:0px; --y0:-8px; --x1:-30px; --y1:20px;">ᚨ</div>
   <div class="sigil" style="left:55%; top:72%; --dur:26s; --x0:0px; --y0:0px; --x1:30px; --y1:-25px;">☽</div>
   <div class="sigil" style="left:18%; top:78%; --dur:20s; --x0:0px; --y0:0px; --x1:-25px; --y1:-20px;">✧</div>
 
   <div class="content-layer">
-    <!-- Header -->
     <header class="px-5 sm:px-8 pt-10 pb-6">
       <div class="max-w-6xl mx-auto relative overflow-hidden rounded-3xl arcane-card p-6 sm:p-8">
         <div class="rune-ring"></div>
@@ -174,39 +164,31 @@
             <div>
               <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight shimmer">widwa camp</h1>
               <p class="text-slate-200/80 mt-2">
-                รายชื่อแบ่งกลุ่มแบบเวทย์มนตร์ • 5 กลุ่มใหญ่ • 3 กลุ่มย่อย/กลุ่มใหญ่ • ผสม ม.4 และ ม.6 อย่างสมดุล
+                รายชื่อแบ่งกลุ่ม • 5 กลุ่มใหญ่ • 3 กลุ่มย่อย/กลุ่มใหญ่
               </p>
               <div class="mt-3 flex flex-wrap gap-2 text-xs">
-                <span class="px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-300/20">ม.4 = 32</span>
+                <span class="px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-300/20">ม.4 = 33</span>
                 <span class="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-300/20">ม.6 = 33</span>
-                <span class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-300/20">รวม = 65</span>
+                <span class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-300/20">รวม = 66</span>
               </div>
             </div>
 
-            <div class="flex flex-col gap-2 w-full sm:w-[360px]">
+            <div class="flex flex-col gap-2 w-full sm:w-[380px]">
               <div class="flex gap-2">
-                <input id="searchInput" placeholder="ค้นหาชื่อ… (เช่น 4-01 หรือ 6-12)"
+                <input id="searchInput" placeholder="ค้นหาชื่อ… (เช่น 4-01 หรือ 6-18)"
                   class="w-full px-4 py-2.5 rounded-2xl bg-slate-950/40 border border-white/10 outline-none focus:border-cyan-300/40 focus:ring-2 focus:ring-cyan-400/10"/>
-                <button id="shuffleBtn"
-                  class="px-4 py-2.5 rounded-2xl bg-violet-500/20 border border-violet-300/20 hover:bg-violet-500/30 transition">
-                  สับกลุ่ม
-                </button>
               </div>
               <div class="flex gap-2">
                 <button data-filter="all" class="filterBtn flex-1 px-4 py-2 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition text-sm">ทั้งหมด</button>
                 <button data-filter="m4" class="filterBtn flex-1 px-4 py-2 rounded-2xl bg-violet-500/10 border border-violet-300/20 hover:bg-violet-500/20 transition text-sm">ม.4</button>
                 <button data-filter="m6" class="filterBtn flex-1 px-4 py-2 rounded-2xl bg-cyan-500/10 border border-cyan-300/20 hover:bg-cyan-500/20 transition text-sm">ม.6</button>
               </div>
-              <p class="text-xs text-slate-200/70">
-                *สัดส่วนสมดุลสุดที่เป็นไปได้: จะมี “ม.6” เกิน 1 คนทั้งระบบ (เพราะ 33 vs 32)
-              </p>
             </div>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- Main -->
     <main class="px-5 sm:px-8 pb-14">
       <div class="max-w-6xl mx-auto">
         <div id="groupsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
@@ -215,84 +197,195 @@
 
     <footer class="px-5 sm:px-8 pb-10">
       <div class="max-w-6xl mx-auto text-xs text-slate-200/60">
-        © widwa camp • Arcane Roster UI • (แก้ชื่อจริงได้ที่ตัวแปร <span class="text-slate-200">m4Names</span> / <span class="text-slate-200">m6Names</span> ใน JS)
+        © widwa camp • Arcane Roster UI • (แก้ชื่อจริงได้ที่ array <span class="text-slate-200">m4Names</span> / <span class="text-slate-200">m6Names</span>)
       </div>
     </footer>
   </div>
 
   <script>
     // =========================
-    // 1) รายชื่อ (ตอนนี้ใส่เป็น placeholder)
-    // แก้ได้: เปลี่ยนเป็นชื่อจริงใน array นี้ได้เลย
+    // 0) Seeded RNG (คงที่)
+    // เปลี่ยนเลขนี้ได้ ถ้าอยากให้กลุ่มใหม่แบบ "สุ่มครั้งเดียว" อีกรอบ
     // =========================
-    const m4Names = Array.from({length: 32}, (_, i) => `ม.4-${String(i+1).padStart(2,"0")}`);
-    const m6Names = Array.from({length: 33}, (_, i) => `ม.6-${String(i+1).padStart(2,"0")}`);
+    const FIXED_SEED = 20260114; // <- เปลี่ยนตรงนี้เพื่อเปลี่ยนชุดกลุ่ม (ถ้าต้องการ)
+    function mulberry32(seed){
+      let a = seed >>> 0;
+      return function(){
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t ^= t + Math.imul(t ^ t >>> 7, 61 | t);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    const rng = mulberry32(FIXED_SEED);
 
-    // =========================
-    // 2) แผนกระจายให้บาลานซ์ (5 กลุ่มใหญ่)
-    // กลุ่ม 1-3: 6 ม.4 / 7 ม.6
-    // กลุ่ม 4-5: 7 ม.4 / 6 ม.6
-    // =========================
-    const BIG_GROUPS = [
-      { id: 1, title: "Coven of Twilight",  m4: 6, m6: 7 },
-      { id: 2, title: "Order of Nebula",    m4: 6, m6: 7 },
-      { id: 3, title: "Arcane Vanguard",    m4: 6, m6: 7 },
-      { id: 4, title: "Mystic Scholars",    m4: 7, m6: 6 },
-      { id: 5, title: "Eclipse Sentinels",  m4: 7, m6: 6 },
-    ];
-
-    // แต่ละกลุ่มใหญ่มี 3 กลุ่มย่อย ขนาด 4,4,5 และบาลานซ์เกรด
-    function buildSubgroups(m4Count, m6Count){
-      // pattern:
-      // sub1 size 4 => 2/2
-      // sub2 size 4 => 2/2
-      // sub3 size 5 => (m4Count-4)/(m6Count-4) -> (2/3) หรือ (3/2)
-      return [
-        { name: "Sigil I",  m4: 2, m6: 2 },
-        { name: "Sigil II", m4: 2, m6: 2 },
-        { name: "Sigil III", m4: m4Count - 4, m6: m6Count - 4 },
-      ];
+    function rand(){
+      return rng();
     }
 
-    // =========================
-    // 3) ตัวช่วย: สุ่ม/สับ list แล้วแจกลงกลุ่มตามแผน
-    // =========================
-    function shuffle(arr){
+    function seededShuffle(arr){
       const a = [...arr];
       for(let i=a.length-1;i>0;i--){
-        const j = Math.floor(Math.random()*(i+1));
+        const j = Math.floor(rand()*(i+1));
         [a[i],a[j]] = [a[j],a[i]];
       }
       return a;
     }
 
-    function allocate(){
-      const m4Pool = shuffle(m4Names);
-      const m6Pool = shuffle(m6Names);
+    // =========================
+    // 1) รายชื่อ (placeholder)
+    // =========================
+    const m4Names = Array.from({length: 33}, (_, i) => `ม.4-${String(i+1).padStart(2,"0")}`);
+    const m6Names = Array.from({length: 33}, (_, i) => `ม.6-${String(i+1).padStart(2,"0")}`);
+
+    // กติกาเพศ: เลข 01–16 = ชาย, 17–33 = หญิง
+    function inferGenderFromName(name, grade){
+        const m = name.match(/-(\d{2})$/);
+        const n = m ? parseInt(m[1], 10) : 99;
+
+        if(grade === "m4") return (n <= 24) ? "M" : "F";
+        if(grade === "m6") return (n <= 16) ? "M" : "F";
+        return "F";
+    }
+
+
+    // =========================
+    // 2) กลุ่มใหญ่: 14,14,14,12,12 และทุกกลุ่มมี ม.4 = ม.6
+    // ชื่อกลุ่มใหญ่ = null ตามที่ขอ
+    // =========================
+    const BIG_GROUPS = [
+      { id: 1, title: null, m4: 7, m6: 7 }, // 14
+      { id: 2, title: null, m4: 7, m6: 7 }, // 14
+      { id: 3, title: null, m4: 7, m6: 7 }, // 14
+      { id: 4, title: null, m4: 6, m6: 6 }, // 12
+      { id: 5, title: null, m4: 6, m6: 6 }, // 12
+    ];
+
+    function buildSubPlan(m4Count, m6Count){
+      const total = m4Count + m6Count;
+      if(total === 14){
+        return [
+          { name: "Sigil I",  m4: 3, m6: 2, size: 5 },
+          { name: "Sigil II", m4: 2, m6: 3, size: 5 },
+          { name: "Sigil III",m4: 2, m6: 2, size: 4 },
+        ];
+      }
+      return [
+        { name: "Sigil I",  m4: 2, m6: 2, size: 4 },
+        { name: "Sigil II", m4: 2, m6: 2, size: 4 },
+        { name: "Sigil III",m4: 2, m6: 2, size: 4 },
+      ];
+    }
+
+    function makePool(names, grade){
+        return names.map(n => ({ name:n, grade, gender: inferGenderFromName(n, grade) }));
+    }
+
+
+    function splitByGender(pool){
+      return {
+        M: pool.filter(x => x.gender === "M"),
+        F: pool.filter(x => x.gender === "F")
+      };
+    }
+
+    // หยิบสมาชิกจาก pool แบบกระจายเพศ (อิงสัดส่วน 16/33)
+    function takeBalanced(poolGender, count){
+      poolGender.M = seededShuffle(poolGender.M);
+      poolGender.F = seededShuffle(poolGender.F);
+
+      const wantM = Math.round(count * (16/33));
+      let needM = Math.min(wantM, poolGender.M.length);
+      let needF = count - needM;
+
+      if(needF > poolGender.F.length){
+        const shortage = needF - poolGender.F.length;
+        needF = poolGender.F.length;
+        needM = Math.min(poolGender.M.length, needM + shortage);
+      }
+      if(needM > poolGender.M.length){
+        const shortage = needM - poolGender.M.length;
+        needM = poolGender.M.length;
+        needF = Math.min(poolGender.F.length, needF + shortage);
+      }
+
+      const out = [];
+      out.push(...poolGender.M.splice(0, needM));
+      out.push(...poolGender.F.splice(0, needF));
+      return seededShuffle(out);
+    }
+
+    function interleaveGenders(list){
+      const M = seededShuffle(list.filter(x => x.gender === "M"));
+      const F = seededShuffle(list.filter(x => x.gender === "F"));
+      const out = [];
+      while(M.length || F.length){
+        if(out.length % 2 === 0){
+          if(M.length) out.push(M.shift());
+          else if(F.length) out.push(F.shift());
+        }else{
+          if(F.length) out.push(F.shift());
+          else if(M.length) out.push(M.shift());
+        }
+      }
+      return out;
+    }
+
+    function allocateFixed(){
+      const m4Pool = splitByGender(makePool(m4Names, "m4"));
+      const m6Pool = splitByGender(makePool(m6Names, "m6"));
 
       const groups = BIG_GROUPS.map(bg => {
-        const m4 = m4Pool.splice(0, bg.m4).map(n => ({ name:n, grade:"m4" }));
-        const m6 = m6Pool.splice(0, bg.m6).map(n => ({ name:n, grade:"m6" }));
-        const members = shuffle([...m4, ...m6]);
+        const pickedM4 = takeBalanced(m4Pool, bg.m4);
+        const pickedM6 = takeBalanced(m6Pool, bg.m6);
 
-        const subPlan = buildSubgroups(bg.m4, bg.m6);
-        let cursor = 0;
-        const subgroups = subPlan.map((sp, idx) => {
-          const chunk = members.slice(cursor, cursor + (sp.m4+sp.m6));
-          cursor += (sp.m4+sp.m6);
+        const bigMembers = interleaveGenders(seededShuffle([...pickedM4, ...pickedM6]));
+        const subPlan = buildSubPlan(bg.m4, bg.m6);
+        const remaining = [...bigMembers];
+
+        function pickFromRemaining(grade, genderPrefer){
+          let idx = remaining.findIndex(x => x.grade === grade && x.gender === genderPrefer);
+          if(idx === -1) idx = remaining.findIndex(x => x.grade === grade);
+          if(idx === -1) return null;
+          return remaining.splice(idx,1)[0];
+        }
+
+        const subgroups = subPlan.map((sp, i) => {
+          const members = [];
+          let prefer = (rand()<0.5) ? "M" : "F";
+
+          for(let k=0;k<sp.m4;k++){
+            const picked = pickFromRemaining("m4", prefer) || pickFromRemaining("m4", prefer==="M"?"F":"M");
+            if(picked) members.push(picked);
+            prefer = (prefer==="M") ? "F" : "M";
+          }
+          for(let k=0;k<sp.m6;k++){
+            const picked = pickFromRemaining("m6", prefer) || pickFromRemaining("m6", prefer==="M"?"F":"M");
+            if(picked) members.push(picked);
+            prefer = (prefer==="M") ? "F" : "M";
+          }
+
+          const finalMembers = interleaveGenders(seededShuffle(members));
+
           return {
-            id: idx+1,
+            id: i+1,
             name: sp.name,
-            members: chunk,
-            stats: { m4: sp.m4, m6: sp.m6 }
+            members: finalMembers,
+            stats: { m4: sp.m4, m6: sp.m6, total: sp.size }
           };
         });
 
+        const gstats = {
+          M: bigMembers.filter(x => x.gender==="M").length,
+          F: bigMembers.filter(x => x.gender==="F").length
+        };
+
         return {
           ...bg,
-          members,
+          members: bigMembers,
           subgroups,
-          stats: { m4: bg.m4, m6: bg.m6, total: bg.m4 + bg.m6 }
+          stats: { m4: bg.m4, m6: bg.m6, total: bg.m4 + bg.m6 },
+          gstats
         };
       });
 
@@ -300,10 +393,10 @@
     }
 
     // =========================
-    // 4) UI render
+    // 5) Render
     // =========================
     let state = {
-      groups: allocate(),
+      groups: allocateFixed(),
       filter: "all",
       query: ""
     };
@@ -315,14 +408,24 @@
       return `<span class="px-2 py-0.5 rounded-full text-[11px] bg-cyan-500/15 border border-cyan-300/20 text-cyan-100">ม.6</span>`;
     }
 
+    function genderPill(g){
+      if(g==="M"){
+        return `<span class="px-2 py-0.5 rounded-full text-[11px] bg-sky-500/10 border border-sky-300/20 text-sky-100">ชาย</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] bg-pink-500/10 border border-pink-300/20 text-pink-100">หญิง</span>`;
+    }
+
     function memberRow(m){
       return `
         <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition">
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 min-w-0">
             <div class="w-2 h-2 rounded-full ${m.grade==="m4" ? "bg-violet-400/90" : "bg-cyan-300/90"} shadow-[0_0_16px_rgba(124,58,237,.45)]"></div>
-            <div class="text-sm">${m.name}</div>
+            <div class="text-sm truncate">${m.name}</div>
           </div>
-          ${gradePill(m.grade)}
+          <div class="flex items-center gap-2 shrink-0">
+            ${genderPill(m.gender)}
+            ${gradePill(m.grade)}
+          </div>
         </div>
       `;
     }
@@ -334,6 +437,17 @@
       return passQ && passF;
     }
 
+    function toggleCollapse(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      const isOpen = el.style.maxHeight && el.style.maxHeight !== "0px";
+      if(isOpen){
+        el.style.maxHeight = "0px";
+      }else{
+        el.style.maxHeight = el.scrollHeight + "px";
+      }
+    }
+
     function render(){
       const root = document.getElementById("groupsGrid");
       root.innerHTML = "";
@@ -342,17 +456,19 @@
         const subHtml = g.subgroups.map((s, si) => {
           const shown = s.members.filter(matches);
           const hiddenCount = s.members.length - shown.length;
+          const subM = s.members.filter(x => x.gender==="M").length;
+          const subF = s.members.filter(x => x.gender==="F").length;
 
           return `
             <div class="rounded-3xl bg-white/5 border border-white/10 overflow-hidden">
               <button class="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-white/5 transition subToggle" data-target="sub-${g.id}-${si}">
-                <div class="flex items-center gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-left">
                   <div class="text-sm font-semibold text-slate-100">${s.name}</div>
                   <div class="text-xs text-slate-200/70">
-                    (${s.stats.m4} ม.4 • ${s.stats.m6} ม.6 • รวม ${s.members.length})
+                    (${s.stats.m4} ม.4 • ${s.stats.m6} ม.6 • ชาย ${subM} • หญิง ${subF} • รวม ${s.members.length})
                   </div>
                 </div>
-                <div class="text-xs text-slate-200/60">เปิด/ปิด</div>
+                <div class="text-xs text-slate-200/60 shrink-0">เปิด/ปิด</div>
               </button>
 
               <div id="sub-${g.id}-${si}" class="collapsible">
@@ -377,25 +493,27 @@
           <div class="relative">
             <div class="flex items-start justify-between gap-3">
               <div>
-                <div class="flex items-center gap-2">
-                  <div class="text-lg font-extrabold tracking-tight">
-                    กลุ่มใหญ่ ${g.id} <span class="text-slate-200/80">•</span> <span class="shimmer">${g.title}</span>
-                  </div>
+                <div class="text-lg font-extrabold tracking-tight">
+                  กลุ่มใหญ่ ${g.id} <span class="text-slate-200/80">•</span>
+                  <span class="text-slate-200/70">ชื่อกลุ่ม:</span>
+                  <span class="shimmer">${String(g.title)}</span>
                 </div>
                 <div class="mt-1 text-xs text-slate-200/70">
-                  สัดส่วน: ${g.stats.m4} ม.4 • ${g.stats.m6} ม.6 • รวม ${g.stats.total} คน
+                  เกรด: ${g.stats.m4} ม.4 • ${g.stats.m6} ม.6 • รวม ${g.stats.total} คน
+                  <span class="mx-2 text-slate-200/30">|</span>
+                  เพศ: ชาย ${g.gstats.M} • หญิง ${g.gstats.F}
                   <span class="mx-2 text-slate-200/30">|</span>
                   แสดงอยู่: ${totalShown} คน
                 </div>
               </div>
 
-              <button class="bigToggle px-3 py-2 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition text-sm"
+              <button class="bigToggle px-3 py-2 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition text-sm shrink-0"
                 data-target="big-${g.id}">
                 เปิด/ปิดทั้งหมด
               </button>
             </div>
 
-            <div id="big-${g.id}" class="collapsible mt-4" style="max-height: 1000px;">
+            <div id="big-${g.id}" class="collapsible mt-4" style="max-height: 1200px;">
               <div class="grid grid-cols-1 gap-3">
                 ${subHtml}
               </div>
@@ -406,7 +524,6 @@
         root.appendChild(card);
       });
 
-      // attach toggles
       document.querySelectorAll(".subToggle").forEach(btn => {
         btn.addEventListener("click", () => toggleCollapse(btn.dataset.target));
       });
@@ -414,27 +531,11 @@
         btn.addEventListener("click", () => toggleCollapse(btn.dataset.target));
       });
 
-      // default: expand all subgroups a bit nicely
       document.querySelectorAll(".collapsible").forEach(el => {
-        // If it has children, set proper maxHeight for smooth open state
-        if(el.children.length){
-          el.style.maxHeight = el.scrollHeight + "px";
-        }
+        if(el.children.length) el.style.maxHeight = el.scrollHeight + "px";
       });
     }
 
-    function toggleCollapse(id){
-      const el = document.getElementById(id);
-      if(!el) return;
-      const isOpen = el.style.maxHeight && el.style.maxHeight !== "0px";
-      if(isOpen){
-        el.style.maxHeight = "0px";
-      }else{
-        el.style.maxHeight = el.scrollHeight + "px";
-      }
-    }
-
-    // Search / Filter / Shuffle handlers
     document.getElementById("searchInput").addEventListener("input", (e) => {
       state.query = e.target.value || "";
       render();
@@ -450,16 +551,11 @@
       });
     });
 
-    document.getElementById("shuffleBtn").addEventListener("click", () => {
-      state.groups = allocate();
-      render();
-    });
-
-    // first paint
     render();
 
     // =========================
-    // 5) Animated Mystic Background (Canvas particles + stars)
+    // 6) Animated Mystic Background (Canvas)
+    // ใช้ Math.random() ได้ เพราะเป็นแค่ background ไม่กระทบ "กลุ่ม"
     // =========================
     const canvas = document.getElementById("bgCanvas");
     const ctx = canvas.getContext("2d");
@@ -475,15 +571,15 @@
     window.addEventListener("resize", resize);
     resize();
 
-    const N = 110;
+    const N = 120;
     const particles = Array.from({length:N}, () => ({
       x: Math.random()*window.innerWidth,
       y: Math.random()*window.innerHeight,
-      r: 0.8 + Math.random()*2.2,
+      r: 0.8 + Math.random()*2.4,
       vx: (Math.random()*0.6 + 0.2) * (Math.random()<0.5 ? -1 : 1),
       vy: (Math.random()*0.4 + 0.15) * (Math.random()<0.5 ? -1 : 1),
       a: 0.10 + Math.random()*0.25,
-      hue: Math.random()<0.55 ? "vio" : (Math.random()<0.75 ? "aqua" : "gold"),
+      hue: Math.random()<0.55 ? "vio" : (Math.random()<0.78 ? "aqua" : "gold"),
     }));
 
     function colorOf(h){
@@ -500,8 +596,8 @@
       const w = window.innerWidth, h = window.innerHeight;
       ctx.clearRect(0,0,w,h);
 
-      // background glow pulses
       const pulse = 0.5 + 0.5*Math.sin(now/2400);
+
       const g1 = ctx.createRadialGradient(w*0.25, h*0.2, 20, w*0.25, h*0.2, Math.max(w,h)*0.9);
       g1.addColorStop(0, `rgba(124,58,237,${0.08 + 0.05*pulse})`);
       g1.addColorStop(1, "rgba(0,0,0,0)");
@@ -514,19 +610,15 @@
       ctx.fillStyle = g2;
       ctx.fillRect(0,0,w,h);
 
-      // update particles
       for(const p of particles){
         p.x += p.vx * dt * 0.03;
         p.y += p.vy * dt * 0.03;
-
-        // wrap
         if(p.x < -30) p.x = w + 30;
         if(p.x > w + 30) p.x = -30;
         if(p.y < -30) p.y = h + 30;
         if(p.y > h + 30) p.y = -30;
       }
 
-      // draw links
       for(let i=0;i<particles.length;i++){
         for(let j=i+1;j<particles.length;j++){
           const a = particles[i], b = particles[j];
@@ -546,7 +638,6 @@
         }
       }
 
-      // draw particles
       for(const p of particles){
         const c = colorOf(p.hue) + (p.a) + ")";
         ctx.fillStyle = c;
@@ -554,7 +645,6 @@
         ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
         ctx.fill();
 
-        // small glow
         const g = ctx.createRadialGradient(p.x,p.y, 0, p.x,p.y, p.r*10);
         g.addColorStop(0, colorOf(p.hue) + (0.10) + ")");
         g.addColorStop(1, "rgba(0,0,0,0)");
