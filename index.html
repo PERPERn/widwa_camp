@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>widwa camp</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["ui-sans-serif","system-ui","Kanit","Noto Sans Thai","sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root{
+      --bg0:#060614;
+      --bg1:#0b0a22;
+      --vio:#7c3aed;
+      --ind:#6366f1;
+      --aqua:#22d3ee;
+      --gold:#fbbf24;
+      --card: rgba(15, 12, 35, 0.62);
+      --card2: rgba(10, 8, 25, 0.55);
+      --stroke: rgba(168, 85, 247, 0.22);
+    }
+    html,body{height:100%}
+    body{
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(124,58,237,0.18), transparent 65%),
+                  radial-gradient(900px 600px at 80% 20%, rgba(34,211,238,0.12), transparent 62%),
+                  radial-gradient(1100px 800px at 40% 90%, rgba(99,102,241,0.10), transparent 60%),
+                  linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    /* soft moving fog layer */
+    .fog {
+      pointer-events:none;
+      position: fixed; inset:-30%;
+      background:
+        radial-gradient(closest-side, rgba(124,58,237,0.10), transparent 70%),
+        radial-gradient(closest-side, rgba(34,211,238,0.07), transparent 70%),
+        radial-gradient(closest-side, rgba(251,191,36,0.06), transparent 72%);
+      filter: blur(40px);
+      opacity: .85;
+      animation: fogMove 18s linear infinite;
+      mix-blend-mode: screen;
+    }
+    @keyframes fogMove{
+      0%{transform: translate3d(-2%, -2%,0) rotate(0deg) scale(1.02)}
+      50%{transform: translate3d(2%, 2%,0) rotate(6deg) scale(1.08)}
+      100%{transform: translate3d(-2%, -2%,0) rotate(0deg) scale(1.02)}
+    }
+
+    /* subtle noise overlay */
+    .noise {
+      pointer-events:none;
+      position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+      opacity:.06;
+      mix-blend-mode: overlay;
+    }
+
+    /* glowing border effect */
+    .arcane-card{
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border: 1px solid var(--stroke);
+      box-shadow:
+        0 0 0 1px rgba(34,211,238,0.06) inset,
+        0 10px 35px rgba(0,0,0,0.45),
+        0 0 30px rgba(124,58,237,0.10);
+      backdrop-filter: blur(10px);
+    }
+    .arcane-card:hover{
+      transform: translateY(-2px);
+      border-color: rgba(34,211,238,0.28);
+      box-shadow:
+        0 0 0 1px rgba(251,191,36,0.07) inset,
+        0 16px 45px rgba(0,0,0,0.55),
+        0 0 45px rgba(124,58,237,0.18);
+    }
+
+    /* rune ring */
+    .rune-ring{
+      position:absolute; inset:-40px;
+      background:
+        radial-gradient(circle at center, rgba(34,211,238,0.10), transparent 58%),
+        conic-gradient(from 0deg, rgba(124,58,237,0.0), rgba(124,58,237,0.25), rgba(34,211,238,0.16), rgba(251,191,36,0.10), rgba(124,58,237,0.0));
+      filter: blur(8px);
+      opacity: .55;
+      animation: spin 14s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* shimmer underline */
+    .shimmer{
+      background: linear-gradient(90deg, rgba(124,58,237,.6), rgba(34,211,238,.7), rgba(251,191,36,.6));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      background-size: 200% 100%;
+      animation: shimmer 6s linear infinite;
+    }
+    @keyframes shimmer{
+      0%{background-position:0% 50%}
+      100%{background-position:200% 50%}
+    }
+
+    /* collapse animation */
+    .collapsible{
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .45s cubic-bezier(.2,.8,.2,1);
+    }
+
+    /* canvas sits behind */
+    #bgCanvas{
+      position:fixed; inset:0;
+      width:100%; height:100%;
+      z-index:0;
+      pointer-events:none;
+      opacity:.9;
+    }
+
+    /* floating sigils */
+    .sigil{
+      position:fixed;
+      inset:auto;
+      font-size: 28px;
+      opacity:.12;
+      color: rgba(34,211,238,0.75);
+      text-shadow: 0 0 14px rgba(124,58,237,.45);
+      pointer-events:none;
+      filter: blur(.2px);
+      animation: drift var(--dur) linear infinite;
+      z-index:0;
+    }
+    @keyframes drift{
+      0%{ transform: translate3d(var(--x0), var(--y0),0) rotate(0deg) scale(.95); opacity:.10;}
+      50%{ transform: translate3d(var(--x1), var(--y1),0) rotate(180deg) scale(1.05); opacity:.16;}
+      100%{ transform: translate3d(var(--x0), var(--y0),0) rotate(360deg) scale(.95); opacity:.10;}
+    }
+
+    /* ensure content above background */
+    .content-layer{ position:relative; z-index:10; }
+  </style>
+</head>
+
+<body class="text-slate-100 font-sans">
+  <canvas id="bgCanvas"></canvas>
+  <div class="fog"></div>
+  <div class="noise"></div>
+
+  <!-- drifting sigils -->
+  <div class="sigil" style="left:8%; top:12%; --dur:18s; --x0:-10px; --y0:0px; --x1:25px; --y1:35px;">ᚱ</div>
+  <div class="sigil" style="left:78%; top:18%; --dur:22s; --x0:0px; --y0:-8px; --x1:-30px; --y1:20px;">ᚨ</div>
+  <div class="sigil" style="left:55%; top:72%; --dur:26s; --x0:0px; --y0:0px; --x1:30px; --y1:-25px;">☽</div>
+  <div class="sigil" style="left:18%; top:78%; --dur:20s; --x0:0px; --y0:0px; --x1:-25px; --y1:-20px;">✧</div>
+
+  <div class="content-layer">
+    <!-- Header -->
+    <header class="px-5 sm:px-8 pt-10 pb-6">
+      <div class="max-w-6xl mx-auto relative overflow-hidden rounded-3xl arcane-card p-6 sm:p-8">
+        <div class="rune-ring"></div>
+        <div class="relative">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+              <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight shimmer">widwa camp</h1>
+              <p class="text-slate-200/80 mt-2">
+                รายชื่อแบ่งกลุ่มแบบเวทย์มนตร์ • 5 กลุ่มใหญ่ • 3 กลุ่มย่อย/กลุ่มใหญ่ • ผสม ม.4 และ ม.6 อย่างสมดุล
+              </p>
+              <div class="mt-3 flex flex-wrap gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-300/20">ม.4 = 32</span>
+                <span class="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-300/20">ม.6 = 33</span>
+                <span class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-300/20">รวม = 65</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-2 w-full sm:w-[360px]">
+              <div class="flex gap-2">
+                <input id="searchInput" placeholder="ค้นหาชื่อ… (เช่น 4-01 หรือ 6-12)"
+                  class="w-full px-4 py-2.5 rounded-2xl bg-slate-950/40 border border-white/10 outline-none focus:border-cyan-300/40 focus:ring-2 focus:ring-cyan-400/10"/>
+                <button id="shuffleBtn"
+                  class="px-4 py-2.5 rounded-2xl bg-violet-500/20 border border-violet-300/20 hover:bg-violet-500/30 transition">
+                  สับกลุ่ม
+                </button>
+              </div>
+              <div class="flex gap-2">
+                <button data-filter="all" class="filterBtn flex-1 px-4 py-2 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition text-sm">ทั้งหมด</button>
+                <button data-filter="m4" class="filterBtn flex-1 px-4 py-2 rounded-2xl bg-violet-500/10 border border-violet-300/20 hover:bg-violet-500/20 transition text-sm">ม.4</button>
+                <button data-filter="m6" class="filterBtn flex-1 px-4 py-2 rounded-2xl bg-cyan-500/10 border border-cyan-300/20 hover:bg-cyan-500/20 transition text-sm">ม.6</button>
+              </div>
+              <p class="text-xs text-slate-200/70">
+                *สัดส่วนสมดุลสุดที่เป็นไปได้: จะมี “ม.6” เกิน 1 คนทั้งระบบ (เพราะ 33 vs 32)
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="px-5 sm:px-8 pb-14">
+      <div class="max-w-6xl mx-auto">
+        <div id="groupsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+      </div>
+    </main>
+
+    <footer class="px-5 sm:px-8 pb-10">
+      <div class="max-w-6xl mx-auto text-xs text-slate-200/60">
+        © widwa camp • Arcane Roster UI • (แก้ชื่อจริงได้ที่ตัวแปร <span class="text-slate-200">m4Names</span> / <span class="text-slate-200">m6Names</span> ใน JS)
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================
+    // 1) รายชื่อ (ตอนนี้ใส่เป็น placeholder)
+    // แก้ได้: เปลี่ยนเป็นชื่อจริงใน array นี้ได้เลย
+    // =========================
+    const m4Names = Array.from({length: 32}, (_, i) => `ม.4-${String(i+1).padStart(2,"0")}`);
+    const m6Names = Array.from({length: 33}, (_, i) => `ม.6-${String(i+1).padStart(2,"0")}`);
+
+    // =========================
+    // 2) แผนกระจายให้บาลานซ์ (5 กลุ่มใหญ่)
+    // กลุ่ม 1-3: 6 ม.4 / 7 ม.6
+    // กลุ่ม 4-5: 7 ม.4 / 6 ม.6
+    // =========================
+    const BIG_GROUPS = [
+      { id: 1, title: "Coven of Twilight",  m4: 6, m6: 7 },
+      { id: 2, title: "Order of Nebula",    m4: 6, m6: 7 },
+      { id: 3, title: "Arcane Vanguard",    m4: 6, m6: 7 },
+      { id: 4, title: "Mystic Scholars",    m4: 7, m6: 6 },
+      { id: 5, title: "Eclipse Sentinels",  m4: 7, m6: 6 },
+    ];
+
+    // แต่ละกลุ่มใหญ่มี 3 กลุ่มย่อย ขนาด 4,4,5 และบาลานซ์เกรด
+    function buildSubgroups(m4Count, m6Count){
+      // pattern:
+      // sub1 size 4 => 2/2
+      // sub2 size 4 => 2/2
+      // sub3 size 5 => (m4Count-4)/(m6Count-4) -> (2/3) หรือ (3/2)
+      return [
+        { name: "Sigil I",  m4: 2, m6: 2 },
+        { name: "Sigil II", m4: 2, m6: 2 },
+        { name: "Sigil III", m4: m4Count - 4, m6: m6Count - 4 },
+      ];
+    }
+
+    // =========================
+    // 3) ตัวช่วย: สุ่ม/สับ list แล้วแจกลงกลุ่มตามแผน
+    // =========================
+    function shuffle(arr){
+      const a = [...arr];
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    function allocate(){
+      const m4Pool = shuffle(m4Names);
+      const m6Pool = shuffle(m6Names);
+
+      const groups = BIG_GROUPS.map(bg => {
+        const m4 = m4Pool.splice(0, bg.m4).map(n => ({ name:n, grade:"m4" }));
+        const m6 = m6Pool.splice(0, bg.m6).map(n => ({ name:n, grade:"m6" }));
+        const members = shuffle([...m4, ...m6]);
+
+        const subPlan = buildSubgroups(bg.m4, bg.m6);
+        let cursor = 0;
+        const subgroups = subPlan.map((sp, idx) => {
+          const chunk = members.slice(cursor, cursor + (sp.m4+sp.m6));
+          cursor += (sp.m4+sp.m6);
+          return {
+            id: idx+1,
+            name: sp.name,
+            members: chunk,
+            stats: { m4: sp.m4, m6: sp.m6 }
+          };
+        });
+
+        return {
+          ...bg,
+          members,
+          subgroups,
+          stats: { m4: bg.m4, m6: bg.m6, total: bg.m4 + bg.m6 }
+        };
+      });
+
+      return groups;
+    }
+
+    // =========================
+    // 4) UI render
+    // =========================
+    let state = {
+      groups: allocate(),
+      filter: "all",
+      query: ""
+    };
+
+    function gradePill(grade){
+      if(grade === "m4"){
+        return `<span class="px-2 py-0.5 rounded-full text-[11px] bg-violet-500/15 border border-violet-300/20 text-violet-100">ม.4</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] bg-cyan-500/15 border border-cyan-300/20 text-cyan-100">ม.6</span>`;
+    }
+
+    function memberRow(m){
+      return `
+        <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 rounded-full ${m.grade==="m4" ? "bg-violet-400/90" : "bg-cyan-300/90"} shadow-[0_0_16px_rgba(124,58,237,.45)]"></div>
+            <div class="text-sm">${m.name}</div>
+          </div>
+          ${gradePill(m.grade)}
+        </div>
+      `;
+    }
+
+    function matches(m){
+      const q = state.query.trim().toLowerCase();
+      const passQ = !q || m.name.toLowerCase().includes(q);
+      const passF = state.filter === "all" || m.grade === state.filter;
+      return passQ && passF;
+    }
+
+    function render(){
+      const root = document.getElementById("groupsGrid");
+      root.innerHTML = "";
+
+      state.groups.forEach((g) => {
+        const subHtml = g.subgroups.map((s, si) => {
+          const shown = s.members.filter(matches);
+          const hiddenCount = s.members.length - shown.length;
+
+          return `
+            <div class="rounded-3xl bg-white/5 border border-white/10 overflow-hidden">
+              <button class="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-white/5 transition subToggle" data-target="sub-${g.id}-${si}">
+                <div class="flex items-center gap-3">
+                  <div class="text-sm font-semibold text-slate-100">${s.name}</div>
+                  <div class="text-xs text-slate-200/70">
+                    (${s.stats.m4} ม.4 • ${s.stats.m6} ม.6 • รวม ${s.members.length})
+                  </div>
+                </div>
+                <div class="text-xs text-slate-200/60">เปิด/ปิด</div>
+              </button>
+
+              <div id="sub-${g.id}-${si}" class="collapsible">
+                <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${shown.map(memberRow).join("") || `<div class="text-sm text-slate-200/70">ไม่พบชื่อที่ตรงกับตัวกรอง</div>`}
+                  ${hiddenCount>0 ? `<div class="text-xs text-slate-200/50 sm:col-span-2">ซ่อนอยู่ ${hiddenCount} รายการ (เพราะ filter/search)</div>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const totalShown = g.members.filter(matches).length;
+
+        const card = document.createElement("div");
+        card.className = "relative rounded-3xl arcane-card p-5 sm:p-6 transition will-change-transform";
+        card.innerHTML = `
+          <div class="absolute -inset-10 opacity-60 pointer-events-none">
+            <div class="rune-ring"></div>
+          </div>
+
+          <div class="relative">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <div class="text-lg font-extrabold tracking-tight">
+                    กลุ่มใหญ่ ${g.id} <span class="text-slate-200/80">•</span> <span class="shimmer">${g.title}</span>
+                  </div>
+                </div>
+                <div class="mt-1 text-xs text-slate-200/70">
+                  สัดส่วน: ${g.stats.m4} ม.4 • ${g.stats.m6} ม.6 • รวม ${g.stats.total} คน
+                  <span class="mx-2 text-slate-200/30">|</span>
+                  แสดงอยู่: ${totalShown} คน
+                </div>
+              </div>
+
+              <button class="bigToggle px-3 py-2 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition text-sm"
+                data-target="big-${g.id}">
+                เปิด/ปิดทั้งหมด
+              </button>
+            </div>
+
+            <div id="big-${g.id}" class="collapsible mt-4" style="max-height: 1000px;">
+              <div class="grid grid-cols-1 gap-3">
+                ${subHtml}
+              </div>
+            </div>
+          </div>
+        `;
+
+        root.appendChild(card);
+      });
+
+      // attach toggles
+      document.querySelectorAll(".subToggle").forEach(btn => {
+        btn.addEventListener("click", () => toggleCollapse(btn.dataset.target));
+      });
+      document.querySelectorAll(".bigToggle").forEach(btn => {
+        btn.addEventListener("click", () => toggleCollapse(btn.dataset.target));
+      });
+
+      // default: expand all subgroups a bit nicely
+      document.querySelectorAll(".collapsible").forEach(el => {
+        // If it has children, set proper maxHeight for smooth open state
+        if(el.children.length){
+          el.style.maxHeight = el.scrollHeight + "px";
+        }
+      });
+    }
+
+    function toggleCollapse(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      const isOpen = el.style.maxHeight && el.style.maxHeight !== "0px";
+      if(isOpen){
+        el.style.maxHeight = "0px";
+      }else{
+        el.style.maxHeight = el.scrollHeight + "px";
+      }
+    }
+
+    // Search / Filter / Shuffle handlers
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value || "";
+      render();
+    });
+
+    document.querySelectorAll(".filterBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const f = btn.dataset.filter;
+        state.filter = f === "m4" ? "m4" : (f === "m6" ? "m6" : "all");
+        document.querySelectorAll(".filterBtn").forEach(b => b.classList.remove("ring-2","ring-cyan-400/30"));
+        btn.classList.add("ring-2","ring-cyan-400/30");
+        render();
+      });
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      state.groups = allocate();
+      render();
+    });
+
+    // first paint
+    render();
+
+    // =========================
+    // 5) Animated Mystic Background (Canvas particles + stars)
+    // =========================
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resize(){
+      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const N = 110;
+    const particles = Array.from({length:N}, () => ({
+      x: Math.random()*window.innerWidth,
+      y: Math.random()*window.innerHeight,
+      r: 0.8 + Math.random()*2.2,
+      vx: (Math.random()*0.6 + 0.2) * (Math.random()<0.5 ? -1 : 1),
+      vy: (Math.random()*0.4 + 0.15) * (Math.random()<0.5 ? -1 : 1),
+      a: 0.10 + Math.random()*0.25,
+      hue: Math.random()<0.55 ? "vio" : (Math.random()<0.75 ? "aqua" : "gold"),
+    }));
+
+    function colorOf(h){
+      if(h==="vio") return "rgba(124,58,237,";
+      if(h==="aqua") return "rgba(34,211,238,";
+      return "rgba(251,191,36,";
+    }
+
+    let t0 = performance.now();
+    function tick(now){
+      const dt = Math.min(32, now - t0);
+      t0 = now;
+
+      const w = window.innerWidth, h = window.innerHeight;
+      ctx.clearRect(0,0,w,h);
+
+      // background glow pulses
+      const pulse = 0.5 + 0.5*Math.sin(now/2400);
+      const g1 = ctx.createRadialGradient(w*0.25, h*0.2, 20, w*0.25, h*0.2, Math.max(w,h)*0.9);
+      g1.addColorStop(0, `rgba(124,58,237,${0.08 + 0.05*pulse})`);
+      g1.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0,0,w,h);
+
+      const g2 = ctx.createRadialGradient(w*0.8, h*0.25, 20, w*0.8, h*0.25, Math.max(w,h)*0.85);
+      g2.addColorStop(0, `rgba(34,211,238,${0.06 + 0.04*(1-pulse)})`);
+      g2.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g2;
+      ctx.fillRect(0,0,w,h);
+
+      // update particles
+      for(const p of particles){
+        p.x += p.vx * dt * 0.03;
+        p.y += p.vy * dt * 0.03;
+
+        // wrap
+        if(p.x < -30) p.x = w + 30;
+        if(p.x > w + 30) p.x = -30;
+        if(p.y < -30) p.y = h + 30;
+        if(p.y > h + 30) p.y = -30;
+      }
+
+      // draw links
+      for(let i=0;i<particles.length;i++){
+        for(let j=i+1;j<particles.length;j++){
+          const a = particles[i], b = particles[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const d2 = dx*dx + dy*dy;
+          const maxD = 160;
+          if(d2 < maxD*maxD){
+            const d = Math.sqrt(d2);
+            const alpha = (1 - d/maxD) * 0.10;
+            ctx.strokeStyle = `rgba(124,58,237,${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x,a.y);
+            ctx.lineTo(b.x,b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // draw particles
+      for(const p of particles){
+        const c = colorOf(p.hue) + (p.a) + ")";
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+
+        // small glow
+        const g = ctx.createRadialGradient(p.x,p.y, 0, p.x,p.y, p.r*10);
+        g.addColorStop(0, colorOf(p.hue) + (0.10) + ")");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r*10, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
